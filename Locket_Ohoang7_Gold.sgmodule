@@ -1,0 +1,168 @@
+#!name=Locket-Ohoang7_Gold
+#!desc=Crack By Ohoang7 - All-in-one with full Locket Gold features (custom icons, upload camera roll, unlimited friends, longer videos, streak restoration, no ads, custom gold badge, camera themes) by Grok
+#!url=https://raw.githubusercontent.com/tuanngo10062009/tuan2025-shad/main/Locket_Ohoang7_Gold.sgmodule
+
+[Script]
+# Process RevenueCat receipts response
+revenuecat_receipts = type=http-response, pattern=^https:\/\/api\.revenuecat\.com\/v[0-9]+\/receipts$, script-content=modifyResponse.js, requires-body=true, max-size=-1, timeout=15, tag=revenuecat_receipts
+
+# Process RevenueCat subscribers response
+revenuecat_subscribers = type=http-response, pattern=^https:\/\/api\.revenuecat\.com\/v[0-9]+\/subscribers\/[^/]+$, script-content=modifyResponse.js, requires-body=true, max-size=-1, timeout=15, tag=revenuecat_subscribers
+
+# Delete sensitive headers in requests (basic example)
+deleteHeader = type=http-request, pattern=^https:\/\/api\.revenuecat\.com\/v[0-9]+\/(receipts|subscribers), script-content=deleteHeader.js, timeout=10, tag=delete_header
+
+# Log RevenueCat API responses for debugging
+response_logger = type=http-response, pattern=^https:\/\/api\.revenuecat\.com\/v[0-9]+\/(receipts|subscribers\/[^/]+)$, script-content=responseLogger.js, requires-body=true, max-size=-1, timeout=10, tag=response_logger
+
+[MITM]
+hostname = %APPEND% api.revenuecat.com
+
+[Script]
+# Script content for modifyResponse.js (Locket_Ohoang7.js - full features)
+modifyResponse.js = 
+function modifyResponse(body) {
+    let obj = JSON.parse(body);
+    
+    // Đảm bảo phần subscriber tồn tại
+    if (!obj.subscriber) {
+        obj.subscriber = {};
+    }
+    
+    // Thêm subscriptions (giả lập subscription active)
+    if (!obj.subscriber.subscriptions) {
+        obj.subscriber.subscriptions = {};
+    }
+    obj.subscriber.subscriptions["locket_gold_monthly"] = {
+        "billing_issues_detected_at": null,
+        "expires_date": "2099-12-31T23:59:59Z",
+        "grace_period_expires_date": null,
+        "is_sandbox": false,
+        "original_purchase_date": "2023-01-01T00:00:00Z",
+        "ownership_type": "PURCHASED",
+        "period_type": "normal",
+        "purchase_date": "2023-01-01T00:00:00Z",
+        "store": "app_store",
+        "unsubscribe_detected_at": null
+    };
+    
+    // Thêm entitlements cho tất cả tính năng Locket Gold
+    if (!obj.subscriber.entitlements) {
+        obj.subscriber.entitlements = {};
+    }
+    
+    // Unlock Locket Gold cơ bản (unlimited friends, no ads, v.v.)
+    obj.subscriber.entitlements["locket_gold"] = {
+        "expires_date": null,
+        "grace_period_expires_date": null,
+        "product_identifier": "locket_gold_monthly",
+        "purchase_date": "2023-01-01T00:00:00Z"
+    };
+    
+    // Unlock custom app icons
+    obj.subscriber.entitlements["custom_app_icons"] = {
+        "expires_date": null,
+        "grace_period_expires_date": null,
+        "product_identifier": "locket_gold_monthly",
+        "purchase_date": "2023-01-01T00:00:00Z"
+    };
+    
+    // Unlock upload from camera roll
+    obj.subscriber.entitlements["upload_camera_roll"] = {
+        "expires_date": null,
+        "grace_period_expires_date": null,
+        "product_identifier": "locket_gold_monthly",
+        "purchase_date": "2023-01-01T00:00:00Z"
+    };
+    
+    // Unlock unlimited friends
+    obj.subscriber.entitlements["unlimited_friends"] = {
+        "expires_date": null,
+        "grace_period_expires_date": null,
+        "product_identifier": "locket_gold_monthly",
+        "purchase_date": "2023-01-01T00:00:00Z"
+    };
+    
+    // Unlock longer videos (15s+)
+    obj.subscriber.entitlements["longer_videos"] = {
+        "expires_date": null,
+        "grace_period_expires_date": null,
+        "product_identifier": "locket_gold_monthly",
+        "purchase_date": "2023-01-01T00:00:00Z"
+    };
+    
+    // Unlock streak restoration
+    obj.subscriber.entitlements["streak_restoration"] = {
+        "expires_date": null,
+        "grace_period_expires_date": null,
+        "product_identifier": "locket_gold_monthly",
+        "purchase_date": "2023-01-01T00:00:00Z"
+    };
+    
+    // Unlock no ads
+    obj.subscriber.entitlements["no_ads"] = {
+        "expires_date": null,
+        "grace_period_expires_date": null,
+        "product_identifier": "locket_gold_monthly",
+        "purchase_date": "2023-01-01T00:00:00Z"
+    };
+    
+    // Unlock custom gold badge
+    obj.subscriber.entitlements["custom_gold_badge"] = {
+        "expires_date": null,
+        "grace_period_expires_date": null,
+        "product_identifier": "locket_gold_monthly",
+        "purchase_date": "2023-01-01T00:00:00Z"
+    };
+    
+    // Unlock camera themes
+    obj.subscriber.entitlements["camera_themes"] = {
+        "expires_date": null,
+        "grace_period_expires_date": null,
+        "product_identifier": "locket_gold_monthly",
+        "purchase_date": "2023-01-01T00:00:00Z"
+    };
+    
+    // Log để debug (xem response đã sửa)
+    console.log("Modified RevenueCat Response:", JSON.stringify(obj, null, 2));
+    
+    return JSON.stringify(obj);
+}
+
+// Main function cho Shadowrocket/Surge
+const body = $response.body;
+const modifiedBody = modifyResponse(body);
+$done({ body: modifiedBody });
+
+# Script content for responseLogger.js
+responseLogger.js = 
+function main(response) {
+    // Log response body để xem cấu trúc gốc
+    console.log("Original RevenueCat Response:", JSON.stringify(response.body, null, 2));
+    
+    // Gửi notification (nếu Surge/Shadowrocket hỗ trợ)
+    try {
+        $notify("RevenueCat API Log", "", response.body);
+    } catch (e) {
+        console.log("Logging error:", e);
+    }
+    
+    // Return response gốc để không phá chain
+    return response;
+}
+
+// Execute
+main($response);
+
+# Script content for deleteHeader.js
+deleteHeader.js = 
+function main(request) {
+    // Xóa header Authorization (có thể tùy chỉnh)
+    delete request.headers["Authorization"];
+    
+    // Return request đã sửa
+    return request;
+}
+
+// Execute
+main($request);
